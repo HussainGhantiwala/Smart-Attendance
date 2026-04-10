@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "SmartAttendance",
+    "slug": "smart-attendance",
+    "scheme": "smart-attendance",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#5C2D91",
+          "sounds": []
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow SmartAttendance to access camera for QR scanning"
+        }
+      ]
+    ]
+  }
+}
