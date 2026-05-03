@@ -1,28 +1,44 @@
 const EMAILJS_URL = "https://api.emailjs.com/api/v1.0/email/send";
-const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
-const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
-const WARNING_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
-const PARENT_LATE_TEMPLATE_ID = "parent_late_alert";
-const FACULTY_LATE_TEMPLATE_ID = "faculty_late_alert";
-const HOD_LATE_TEMPLATE_ID = "hod_late_alert";
 
-const sendEmailRequest = async (templateId, templateParams) => {
-  const response = await fetch(EMAILJS_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      service_id: EMAILJS_SERVICE_ID,
-      template_id: templateId,
-      user_id: EMAILJS_PUBLIC_KEY,
-      template_params: templateParams,
-    }),
-  });
+const EMAILJS_SERVICE_ID = "service_ajca9fq";
+const EMAILJS_PUBLIC_KEY = "DXvMWrFi_VE9YFBbX";
+const TEMPLATE_ID = "template_ruhqsht";
 
-  return response.ok;
+// 🔥 COMMON EMAIL REQUEST FUNCTION
+const sendEmailRequest = async (templateParams) => {
+  try {
+    console.log("📤 Sending Email:", templateParams);
+
+    const response = await fetch(EMAILJS_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        service_id: EMAILJS_SERVICE_ID,
+        template_id: TEMPLATE_ID,
+        user_id: EMAILJS_PUBLIC_KEY,
+        template_params: templateParams,
+      }),
+    });
+
+    console.log("📩 Email Status:", response.status);
+
+    if (!response.ok) {
+      const err = await response.text();
+      console.log("❌ Email Error:", err);
+    }
+
+    return response.ok;
+  } catch (error) {
+    console.log("❌ Email Exception:", error);
+    return false;
+  }
 };
 
+
+
+// 🚀 LOW ATTENDANCE EMAIL (<75%)
 export const sendWarningEmail = async (
   studentEmail,
   parentEmail,
@@ -31,21 +47,47 @@ export const sendWarningEmail = async (
   percentage,
   lateCount
 ) => {
-  try {
-    return await sendEmailRequest(WARNING_TEMPLATE_ID, {
-      student_name: studentName,
-      student_email: studentEmail,
-      parent_email: parentEmail || "N/A",
-      faculty_email: facultyEmail || "N/A",
-      percentage: `${percentage.toFixed(2)}%`,
-      lateCount,
-    });
-  } catch (error) {
-    console.warn("EmailJS warning email failed", error);
-    return false;
+  const message = `Attendance is ${percentage}%. Late count: ${lateCount}. Please improve.`;
+
+  const requests = [];
+
+  // 📩 SEND TO STUDENT
+  if (studentEmail) {
+    requests.push(
+      sendEmailRequest({
+        student_name: studentName,
+        student_email: studentEmail,
+        parent_email: parentEmail,
+        message,
+        name: studentName,
+        email: studentEmail,
+        to_email: studentEmail,
+      })
+    );
   }
+
+  // 📩 SEND TO PARENT
+  if (parentEmail) {
+    requests.push(
+      sendEmailRequest({
+        student_name: studentName,
+        student_email: studentEmail,
+        parent_email: parentEmail,
+        message,
+        name: studentName,
+        email: studentEmail,
+        to_email: parentEmail,
+      })
+    );
+  }
+
+  const results = await Promise.all(requests);
+  return results.every(Boolean);
 };
 
+
+
+// 🚀 3 CONSECUTIVE LATE ALERT
 export const sendConsecutiveLateAlert = async ({
   studentName,
   studentEmail,
@@ -53,63 +95,34 @@ export const sendConsecutiveLateAlert = async ({
   facultyEmail,
   hodEmail,
   subjectName,
-  subjectCode,
   consecutiveDates,
 }) => {
-  const datesText = consecutiveDates.join(", ");
-  const deliveries = [];
+  const datesText = Array.isArray(consecutiveDates)
+    ? consecutiveDates.join(", ")
+    : consecutiveDates;
 
-  try {
-    if (parentEmail) {
-      deliveries.push(
-        sendEmailRequest(PARENT_LATE_TEMPLATE_ID, {
-          to_email: parentEmail,
-          student_name: studentName,
-          student_email: studentEmail,
-          subject_name: subjectName,
-          subject_code: subjectCode,
-          dates: datesText,
-          message: `Your child ${studentName} has been marked Late for ${subjectName} for 3 consecutive days (${datesText}). Please ensure timely attendance.`,
-        })
-      );
-    }
+  const msg = `Student ${studentName} was late for 3 consecutive days (${datesText}) in ${subjectName}`;
 
-    if (facultyEmail) {
-      deliveries.push(
-        sendEmailRequest(FACULTY_LATE_TEMPLATE_ID, {
-          to_email: facultyEmail,
-          student_name: studentName,
-          student_email: studentEmail,
-          subject_name: subjectName,
-          subject_code: subjectCode,
-          dates: datesText,
-          message: `Student ${studentName} has been marked Late for your subject ${subjectName} for 3 consecutive days (${datesText}).`,
-        })
-      );
-    }
+  // 👇 SEND TO ALL
+  const emails = [
+    studentEmail,
+    parentEmail,
+    facultyEmail,
+    hodEmail,
+  ].filter(Boolean);
 
-    if (hodEmail) {
-      deliveries.push(
-        sendEmailRequest(HOD_LATE_TEMPLATE_ID, {
-          to_email: hodEmail,
-          student_name: studentName,
-          student_email: studentEmail,
-          subject_name: subjectName,
-          subject_code: subjectCode,
-          dates: datesText,
-          message: `Alert: Student ${studentName} (Email: ${studentEmail}) has been marked Late for ${subjectName} for 3 consecutive days (${datesText}). Faculty: ${facultyEmail || "N/A"}`,
-        })
-      );
-    }
+  const requests = emails.map((receiver) =>
+    sendEmailRequest({
+      student_name: studentName,
+      student_email: studentEmail,
+      parent_email: receiver,
+      message: msg,
+      name: studentName,
+      email: studentEmail,
+      to_email: receiver,
+    })
+  );
 
-    if (!deliveries.length) {
-      return false;
-    }
-
-    const results = await Promise.all(deliveries);
-    return results.every(Boolean);
-  } catch (error) {
-    console.warn("Consecutive late alert emails failed", error);
-    return false;
-  }
+  const results = await Promise.all(requests);
+  return results.every(Boolean);
 };

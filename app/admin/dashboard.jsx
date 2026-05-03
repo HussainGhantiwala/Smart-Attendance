@@ -127,6 +127,18 @@ export default function AdminDashboardScreen() {
       />
 
       <View style={styles.body}>
+        <View style={styles.heroCard}>
+          <View>
+            <Text style={styles.heroEyebrow}>Administration</Text>
+            <Text style={styles.heroTitle}>Build and manage your academic team.</Text>
+            <Text style={styles.heroMeta}>Create faculty profiles, control activation, and keep operations organized from one clean dashboard.</Text>
+          </View>
+          <View style={styles.heroBadge}>
+            <Text style={styles.heroBadgeValue}>{sortedFaculty.length}</Text>
+            <Text style={styles.heroBadgeLabel}>Faculty</Text>
+          </View>
+        </View>
+
         <View style={sharedStyles.card}>
           <Text style={sharedStyles.sectionTitle}>Add New Faculty</Text>
           <FormInput label="Faculty Name" icon="person-outline" value={name} onChangeText={setName} placeholder="Dr. Jane Doe" />
@@ -158,7 +170,7 @@ export default function AdminDashboardScreen() {
 
         {!loading &&
           sortedFaculty.map((item) => (
-            <View key={item.id} style={sharedStyles.card}>
+            <View key={item.id} style={[sharedStyles.card, styles.facultyCard]}>
               <View style={styles.facultyRow}>
                 <View style={styles.facultyInfo}>
                   <Text style={styles.facultyName}>{item.name}</Text>
@@ -191,6 +203,59 @@ const styles = StyleSheet.create({
   },
   body: {
     padding: 16,
+  },
+  heroCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: 28,
+    padding: 22,
+    marginBottom: 10,
+    backgroundColor: COLORS.dark,
+    overflow: "hidden",
+  },
+  heroEyebrow: {
+    color: COLORS.accentStrong,
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+  },
+  heroTitle: {
+    marginTop: 8,
+    fontSize: 24,
+    fontWeight: "800",
+    color: COLORS.white,
+    maxWidth: 220,
+  },
+  heroMeta: {
+    marginTop: 10,
+    color: "rgba(255,255,255,0.74)",
+    lineHeight: 20,
+    maxWidth: 220,
+  },
+  heroBadge: {
+    width: 92,
+    height: 92,
+    borderRadius: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)",
+  },
+  heroBadgeValue: {
+    color: COLORS.white,
+    fontSize: 24,
+    fontWeight: "800",
+  },
+  heroBadgeLabel: {
+    color: "rgba(255,255,255,0.74)",
+    marginTop: 4,
+  },
+  facultyCard: {
+    borderLeftWidth: 5,
+    borderLeftColor: COLORS.secondary,
   },
   facultyRow: {
     flexDirection: "row",

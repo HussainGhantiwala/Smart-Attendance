@@ -10,7 +10,7 @@ import LoadingState from "../../components/LoadingState";
 import ScreenWrapper from "../../components/ScreenWrapper";
 import { db } from "../../firebaseConfig";
 import { useCachedCollection } from "../../hooks/useCachedCollection";
-import { scheduleTimetableNotifications } from "../../services/notificationService";
+import { isExpoGo, scheduleTimetableNotifications } from "../../services/notificationService";
 import { getProfile } from "../../services/sessionService";
 import {
   dayOptions,
@@ -120,7 +120,13 @@ export default function FacultyTimetableScreen() {
         classId: selectedSubject.classId || "",
         className: classMap[selectedSubject.classId] || "Class not linked",
       });
-      await scheduleTimetableNotifications(profile?.email || "", "faculty", db);
+      try {
+        if (!isExpoGo) {
+          await scheduleTimetableNotifications(profile?.email || "", "faculty", db);
+        }
+      } catch (notificationError) {
+        console.log("Notification error:", notificationError);
+      }
       setDayOfWeek(getCurrentDayName());
       setStartTime(new Date());
       setEndTime(new Date());
@@ -136,7 +142,13 @@ export default function FacultyTimetableScreen() {
   const removeEntry = async (id) => {
     try {
       await deleteDoc(doc(db, "timetable", id));
-      await scheduleTimetableNotifications(profile?.email || "", "faculty", db);
+      try {
+        if (!isExpoGo) {
+          await scheduleTimetableNotifications(profile?.email || "", "faculty", db);
+        }
+      } catch (notificationError) {
+        console.log("Notification error:", notificationError);
+      }
       Alert.alert("Entry removed", "Timetable entry deleted successfully.");
     } catch (error) {
       Alert.alert("Delete failed", error.message || "Unable to delete timetable entry.");

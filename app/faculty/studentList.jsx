@@ -4,6 +4,7 @@ import { collection, query, where } from "firebase/firestore";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import AppHeader from "../../components/AppHeader";
+import AnimatedPressable from "../../components/AnimatedPressable";
 import ActionSheetModal from "../../components/ActionSheetModal";
 import EmptyState from "../../components/EmptyState";
 import LoadingState from "../../components/LoadingState";
@@ -12,7 +13,7 @@ import { db } from "../../firebaseConfig";
 import { useCachedCollection } from "../../hooks/useCachedCollection";
 import { checkAlreadyMarked, saveAttendanceRecord, updateAttendanceStats } from "../../services/attendanceService";
 import { displayDate } from "../../utils/date";
-import { COLORS, sharedStyles } from "../../utils/theme";
+import { COLORS, SHADOWS, sharedStyles } from "../../utils/theme";
 
 export default function FacultyStudentListScreen() {
   const params = useLocalSearchParams();
@@ -124,9 +125,8 @@ export default function FacultyStudentListScreen() {
           sortedStudents.map((student) => (
             <View key={student.id} style={sharedStyles.card}>
               <View style={styles.studentTopRow}>
-                <TouchableOpacity
+                <AnimatedPressable
                   style={styles.studentInfoWrap}
-                  activeOpacity={0.8}
                   onPress={() =>
                     router.push({
                       pathname: "/faculty/attendanceHistory",
@@ -138,9 +138,16 @@ export default function FacultyStudentListScreen() {
                     })
                   }
                 >
-                  <Text style={styles.studentName}>{student.studentName}</Text>
-                  <Text style={styles.studentEmail}>{student.studentEmail}</Text>
-                </TouchableOpacity>
+                  <View style={styles.studentIdentity}>
+                    <View style={styles.avatar}>
+                      <Text style={styles.avatarText}>{student.studentName?.charAt(0)?.toUpperCase() || "S"}</Text>
+                    </View>
+                    <View style={styles.studentCopy}>
+                      <Text style={styles.studentName}>{student.studentName}</Text>
+                      <Text style={styles.studentEmail}>{student.studentEmail}</Text>
+                    </View>
+                  </View>
+                </AnimatedPressable>
                 {recentAlertMap[student.studentEmail] ? (
                   <TouchableOpacity
                     style={styles.alertBadge}
@@ -156,9 +163,9 @@ export default function FacultyStudentListScreen() {
                   </TouchableOpacity>
                 ) : null}
               </View>
-              <TouchableOpacity style={styles.markButton} onPress={() => handleMarkPress(student)}>
+              <AnimatedPressable style={styles.markButton} onPress={() => handleMarkPress(student)}>
                 <Text style={styles.markText}>Mark</Text>
-              </TouchableOpacity>
+              </AnimatedPressable>
             </View>
           ))}
       </View>
@@ -216,13 +223,13 @@ const styles = StyleSheet.create({
   },
   warningBanner: {
     backgroundColor: `${COLORS.warning}18`,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 16,
+    padding: 14,
     marginBottom: 12,
   },
   warningText: {
     color: COLORS.warning,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   studentTopRow: {
     flexDirection: "row",
@@ -233,9 +240,31 @@ const styles = StyleSheet.create({
   studentInfoWrap: {
     flex: 1,
   },
+  studentIdentity: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: `${COLORS.primary}14`,
+    marginRight: 12,
+    ...SHADOWS.soft,
+  },
+  avatarText: {
+    color: COLORS.primary,
+    fontWeight: "800",
+    fontSize: 18,
+  },
+  studentCopy: {
+    flex: 1,
+  },
   studentName: {
     fontSize: 17,
-    fontWeight: "700",
+    fontWeight: "800",
     color: COLORS.dark,
   },
   studentEmail: {
@@ -258,13 +287,14 @@ const styles = StyleSheet.create({
   markButton: {
     marginTop: 14,
     backgroundColor: COLORS.primary,
-    borderRadius: 10,
-    paddingVertical: 12,
+    borderRadius: 18,
+    paddingVertical: 14,
     alignItems: "center",
+    ...SHADOWS.medium,
   },
   markText: {
     color: COLORS.white,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   fab: {
     position: "absolute",

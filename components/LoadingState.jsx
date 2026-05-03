@@ -20,5 +20,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
     color: COLORS.muted,
     fontSize: 15,
+    fontWeight: "600",
   },
 });

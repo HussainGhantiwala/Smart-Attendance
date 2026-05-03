@@ -1,5 +1,5 @@
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { COLORS, sharedStyles } from "../utils/theme";
+import { COLORS, SHADOWS, sharedStyles } from "../utils/theme";
 
 export default function ActionSheetModal({ visible, title, subtitle, actions = [], onClose }) {
   return (
@@ -8,9 +8,9 @@ export default function ActionSheetModal({ visible, title, subtitle, actions = [
         <Pressable style={styles.sheet}>
           <Text style={styles.title}>{title}</Text>
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-          {actions.map((action) => (
+          {actions.map((action, index) => (
             <TouchableOpacity
-              key={action.label}
+              key={action.id || index}
               style={[
                 sharedStyles.button,
                 styles.actionButton,
@@ -42,15 +42,16 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   sheet: {
-    backgroundColor: COLORS.white,
+    backgroundColor: "rgba(255,255,255,0.98)",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
     paddingBottom: 32,
+    ...SHADOWS.strong,
   },
   title: {
-    fontSize: 20,
-    fontWeight: "700",
+    fontSize: 22,
+    fontWeight: "800",
     color: COLORS.dark,
     marginBottom: 8,
   },

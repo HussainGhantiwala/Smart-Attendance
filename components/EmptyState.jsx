@@ -5,7 +5,9 @@ import { COLORS, sharedStyles } from "../utils/theme";
 export default function EmptyState({ icon = "folder-open-outline", title, subtitle }) {
   return (
     <View style={[sharedStyles.card, styles.container]}>
-      <Ionicons name={icon} size={42} color={COLORS.secondary} />
+      <View style={styles.iconWrap}>
+        <Ionicons name={icon} size={34} color={COLORS.secondary} />
+      </View>
       <Text style={styles.title}>{title}</Text>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
     </View>
@@ -15,12 +17,22 @@ export default function EmptyState({ icon = "folder-open-outline", title, subtit
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
-    paddingVertical: 28,
+    paddingVertical: 32,
+  },
+  iconWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(43,108,176,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(43,108,176,0.10)",
   },
   title: {
     marginTop: 12,
-    fontSize: 18,
-    fontWeight: "700",
+    fontSize: 19,
+    fontWeight: "800",
     color: COLORS.dark,
     textAlign: "center",
   },

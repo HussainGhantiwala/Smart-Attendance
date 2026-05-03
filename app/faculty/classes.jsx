@@ -82,6 +82,17 @@ export default function FacultyClassesScreen() {
       />
 
       <View style={styles.body}>
+        <View style={styles.heroCard}>
+          <View style={styles.heroText}>
+            <Text style={styles.heroEyebrow}>Faculty Studio</Text>
+            <Text style={styles.heroTitle}>Manage your classes with clarity and confidence.</Text>
+            <Text style={styles.heroMeta}>Organize sections, student strength, and attendance workflows from one clean place.</Text>
+          </View>
+          <View style={styles.heroCount}>
+            <Text style={styles.heroCountValue}>{sortedClasses.length}</Text>
+            <Text style={styles.heroCountLabel}>Classes</Text>
+          </View>
+        </View>
         {profileLoading ? <LoadingState message="Loading profile..." /> : null}
         {loading ? <LoadingState message="Loading classes..." /> : null}
         {!profileLoading && !loading && sortedClasses.length === 0 ? <EmptyState title="No classes yet. Create one!" subtitle="Use the + button to add your first class." /> : null}
@@ -89,7 +100,7 @@ export default function FacultyClassesScreen() {
           sortedClasses.map((item) => (
             <TouchableOpacity
               key={item.id}
-              style={sharedStyles.card}
+              style={[sharedStyles.card, styles.classCard]}
               onPress={() =>
                 router.push({
                   pathname: "/faculty/classDetail",
@@ -104,6 +115,7 @@ export default function FacultyClassesScreen() {
               <Text style={styles.cardTitle}>{item.className}</Text>
               <Text style={styles.cardMeta}>Section: {item.section || "N/A"}</Text>
               <Text style={styles.cardMeta}>Total Students: {item.totalStudents || 0}</Text>
+              <Text style={styles.cardHint}>Tap to open attendance tools</Text>
             </TouchableOpacity>
           ))}
       </View>
@@ -146,6 +158,59 @@ const styles = StyleSheet.create({
   body: {
     padding: 16,
   },
+  heroCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: COLORS.dark,
+    borderRadius: 28,
+    padding: 22,
+    marginBottom: 12,
+  },
+  heroText: {
+    flex: 1,
+    paddingRight: 14,
+  },
+  heroEyebrow: {
+    color: COLORS.accentStrong,
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+  },
+  heroTitle: {
+    marginTop: 8,
+    color: COLORS.white,
+    fontSize: 23,
+    fontWeight: "800",
+  },
+  heroMeta: {
+    marginTop: 10,
+    color: "rgba(255,255,255,0.72)",
+    lineHeight: 20,
+  },
+  heroCount: {
+    width: 92,
+    height: 92,
+    borderRadius: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)",
+  },
+  heroCountValue: {
+    color: COLORS.white,
+    fontSize: 24,
+    fontWeight: "800",
+  },
+  heroCountLabel: {
+    color: "rgba(255,255,255,0.72)",
+  },
+  classCard: {
+    borderLeftWidth: 5,
+    borderLeftColor: COLORS.secondary,
+  },
   cardTitle: {
     fontSize: 18,
     fontWeight: "700",
@@ -155,21 +220,26 @@ const styles = StyleSheet.create({
     marginTop: 6,
     color: COLORS.muted,
   },
+  cardHint: {
+    marginTop: 12,
+    color: COLORS.secondary,
+    fontWeight: "700",
+  },
   fab: {
     position: "absolute",
     right: 20,
     bottom: 28,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 64,
+    height: 64,
+    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: COLORS.primary,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 5,
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.18,
+    shadowRadius: 22,
+    elevation: 8,
   },
   fabText: {
     color: COLORS.white,
@@ -184,8 +254,8 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     backgroundColor: COLORS.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
     padding: 20,
     paddingBottom: 32,
   },

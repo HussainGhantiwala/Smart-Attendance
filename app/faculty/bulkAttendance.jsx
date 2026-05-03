@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { collection, query, where } from "firebase/firestore";
 import { useLocalSearchParams } from "expo-router";
 import AppHeader from "../../components/AppHeader";
+import AnimatedPressable from "../../components/AnimatedPressable";
 import EmptyState from "../../components/EmptyState";
 import LoadingState from "../../components/LoadingState";
 import ScreenWrapper from "../../components/ScreenWrapper";
@@ -11,7 +12,7 @@ import { useCachedCollection } from "../../hooks/useCachedCollection";
 import { checkAlreadyMarked, saveAttendanceRecord, updateAttendanceStats } from "../../services/attendanceService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { displayDate } from "../../utils/date";
-import { COLORS, sharedStyles } from "../../utils/theme";
+import { COLORS, SHADOWS, sharedStyles } from "../../utils/theme";
 
 const STATUS_OPTIONS = [
   { label: "P", value: "Present", color: COLORS.success },
@@ -128,7 +129,7 @@ export default function FacultyBulkAttendanceScreen() {
                 {STATUS_OPTIONS.map((option) => {
                   const active = (statuses[student.studentEmail] || "Present") === option.value;
                   return (
-                    <TouchableOpacity
+                    <AnimatedPressable
                       key={option.value}
                       style={[
                         styles.statusButton,
@@ -147,7 +148,7 @@ export default function FacultyBulkAttendanceScreen() {
                       <Text style={[styles.statusButtonText, { color: active ? COLORS.white : option.color }]}>
                         {option.label}
                       </Text>
-                    </TouchableOpacity>
+                    </AnimatedPressable>
                   );
                 })}
               </View>
@@ -155,9 +156,9 @@ export default function FacultyBulkAttendanceScreen() {
           ))}
 
         {sortedStudents.length > 0 ? (
-          <TouchableOpacity style={[sharedStyles.button, styles.submitButton]} onPress={submitAll} disabled={submitting}>
+          <AnimatedPressable style={[sharedStyles.button, styles.submitButton]} onPress={submitAll} disabled={submitting}>
             <Text style={sharedStyles.buttonText}>{submitting ? "Submitting..." : "Submit All Attendance"}</Text>
-          </TouchableOpacity>
+          </AnimatedPressable>
         ) : null}
       </View>
     </ScreenWrapper>
@@ -187,13 +188,13 @@ const styles = StyleSheet.create({
   },
   messageBanner: {
     backgroundColor: `${COLORS.warning}18`,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 16,
+    padding: 14,
     marginBottom: 12,
   },
   messageText: {
     color: COLORS.warning,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   studentRow: {
     flexDirection: "row",
@@ -207,6 +208,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: `${COLORS.primary}16`,
     marginRight: 12,
+    ...SHADOWS.soft,
   },
   avatarText: {
     color: COLORS.primary,
@@ -231,15 +233,17 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   statusButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
+    ...SHADOWS.soft,
   },
   statusButtonText: {
     fontWeight: "800",
+    fontSize: 15,
   },
   submitButton: {
     marginTop: 8,

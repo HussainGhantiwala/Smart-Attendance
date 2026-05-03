@@ -5,7 +5,6 @@ import {
   getDocs,
   getDoc,
   limit,
-  orderBy,
   query,
   updateDoc,
   where,
@@ -26,9 +25,7 @@ export const checkConsecutiveLate = async (studentEmail, subjectCode, db) => {
     const attendanceQuery = query(
       collection(db, "attendance"),
       where("studentEmail", "==", studentEmail),
-      where("subjectCode", "==", subjectCode),
-      orderBy("date", "desc"),
-      limit(10)
+      where("subjectCode", "==", subjectCode)
     );
     const attendanceSnapshot = await getDocs(attendanceQuery);
     const lateRecords = attendanceSnapshot.docs
@@ -91,16 +88,18 @@ export const checkConsecutiveLate = async (studentEmail, subjectCode, db) => {
     const studentName = student.name || lateRecords[0]?.studentName || "Student";
     const alertRecipients = [parentEmail, facultyEmail, hodEmail].filter(Boolean);
 
-    await sendConsecutiveLateAlert({
-      studentName,
-      studentEmail,
-      parentEmail,
-      facultyEmail,
-      hodEmail,
-      subjectName,
-      subjectCode,
-      consecutiveDates: latestThree,
-    });
+    if (typeof sendConsecutiveLateAlert === "function") {
+      await sendConsecutiveLateAlert({
+        studentName,
+        studentEmail,
+        parentEmail,
+        facultyEmail,
+        hodEmail,
+        subjectName,
+        subjectCode,
+        consecutiveDates: latestThree,
+      });
+    }
 
     await addDoc(collection(db, "consecutiveLateAlerts"), {
       studentEmail,
@@ -168,14 +167,16 @@ export const updateAttendanceStats = async (studentEmail, subjectCode, db, marke
       if (!studentSnapshot.empty) {
         const student = studentSnapshot.docs[0].data();
         const subject = subjectSnapshot.empty ? {} : subjectSnapshot.docs[0].data();
-        await sendWarningEmail(
-          student.email || studentEmail,
-          student.parentEmail || "",
-          subject.facultyEmail || "",
-          student.name || enrollmentSnapshot.docs[0]?.data()?.studentName || "Student",
-          percentage,
-          lateCount
-        );
+        if (typeof sendWarningEmail === "function") {
+          await sendWarningEmail(
+            student.email || studentEmail,
+            student.parentEmail || "",
+            subject.facultyEmail || "",
+            student.name || enrollmentSnapshot.docs[0]?.data()?.studentName || "Student",
+            percentage,
+            lateCount
+          );
+        }
       }
     }
 

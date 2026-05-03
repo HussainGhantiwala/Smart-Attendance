@@ -7,6 +7,7 @@ import { db as defaultDb } from "../firebaseConfig";
 import { getCurrentDayName, getWeekdayNumber, parseTimeString } from "../utils/date";
 
 const STORAGE_PREFIX = "@smartattendance/notifications";
+export const isExpoGo = Constants.appOwnership === "expo";
 let handlerConfigured = false;
 
 const getStorageKey = (userEmail, role) => `${STORAGE_PREFIX}/${role}/${userEmail}`;
@@ -67,6 +68,11 @@ const getReminderTrigger = (entry) => {
 };
 
 export const registerForPushNotifications = async () => {
+  if (isExpoGo) {
+    console.log("Push notifications disabled in Expo Go");
+    return null;
+  }
+
   try {
     if (Platform.OS === "android") {
       await Notifications.setNotificationChannelAsync("default", {
@@ -87,16 +93,10 @@ export const registerForPushNotifications = async () => {
       return null;
     }
 
-    // Expo Go doesn't support Android *remote* push notifications with SDK 53+.
-    // We skip the Expo push token call so local scheduled notifications can still work.
-    if (Constants.appOwnership === "expo") {
-      return null;
-    }
-
     const tokenResponse = await Notifications.getExpoPushTokenAsync();
     return tokenResponse.data || null;
   } catch (error) {
-    console.warn("registerForPushNotifications failed", error);
+    console.log("Notification error:", error);
     return null;
   }
 };
@@ -116,12 +116,17 @@ export const savePushToken = async (userEmail, token, role) => {
     });
     return true;
   } catch (error) {
-    console.warn("savePushToken failed", error);
+    console.log("Notification error:", error);
     return false;
   }
 };
 
 export const scheduleTimetableNotifications = async (userEmail, role, firestoreDb = defaultDb) => {
+  if (isExpoGo) {
+    console.log("Timetable notifications disabled in Expo Go");
+    return [];
+  }
+
   try {
     if (!userEmail || !role) {
       return [];
@@ -137,7 +142,7 @@ export const scheduleTimetableNotifications = async (userEmail, role, firestoreD
           try {
             await Notifications.cancelScheduledNotificationAsync(identifier);
           } catch (error) {
-            console.warn("Failed to cancel notification", identifier, error);
+            console.log("Notification error:", error);
           }
         })
       );
@@ -175,33 +180,48 @@ export const scheduleTimetableNotifications = async (userEmail, role, firestoreD
     await AsyncStorage.setItem(storageKey, JSON.stringify(scheduledIds));
     return scheduledIds;
   } catch (error) {
-    console.warn("scheduleTimetableNotifications failed", error);
+    console.log("Notification error:", error);
     return [];
   }
 };
 
 export const cancelAllNotifications = async () => {
+  if (isExpoGo) {
+    console.log("Notifications disabled in Expo Go");
+    return true;
+  }
+
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
     return true;
   } catch (error) {
-    console.warn("cancelAllNotifications failed", error);
+    console.log("Notification error:", error);
     return false;
   }
 };
 
 export const setupNotificationHandler = () => {
+  if (isExpoGo) {
+    console.log("Notification handler disabled in Expo Go");
+    return;
+  }
+
   if (handlerConfigured) {
     return;
   }
 
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
-  });
+  try {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+      }),
+    });
 
-  handlerConfigured = true;
+    handlerConfigured = true;
+  } catch (error) {
+    console.log("Notification error:", error);
+  }
 };

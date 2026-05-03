@@ -1,15 +1,30 @@
-import { StyleSheet, Text, View } from "react-native";
-import { COLORS } from "../utils/theme";
-import { getPercentageColor } from "../utils/date";
+import { useEffect, useRef } from "react";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import { COLORS, getStatusColor } from "../utils/theme";
 
 export default function ProgressBar({ percentage = 0, height = 10, showLabel = false }) {
   const clamped = Math.max(0, Math.min(100, percentage));
-  const fillColor = getPercentageColor(clamped);
+  const fillColor = getStatusColor(clamped);
+  const progress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(progress, {
+      toValue: clamped,
+      duration: 500,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [clamped, progress]);
+
+  const width = progress.interpolate({
+    inputRange: [0, 100],
+    outputRange: ["0%", "100%"],
+  });
 
   return (
     <View>
       <View style={[styles.track, { height }]}>
-        <View style={[styles.fill, { width: `${clamped}%`, backgroundColor: fillColor }]} />
+        <Animated.View style={[styles.fill, { width, backgroundColor: fillColor }]} />
       </View>
       {showLabel ? <Text style={[styles.label, { color: fillColor }]}>{clamped.toFixed(1)}%</Text> : null}
     </View>
@@ -18,7 +33,7 @@ export default function ProgressBar({ percentage = 0, height = 10, showLabel = f
 
 const styles = StyleSheet.create({
   track: {
-    backgroundColor: COLORS.accent,
+    backgroundColor: "#E7E1F4",
     borderRadius: 999,
     overflow: "hidden",
   },
@@ -28,7 +43,7 @@ const styles = StyleSheet.create({
   },
   label: {
     marginTop: 6,
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 13,
+    fontWeight: "800",
   },
 });

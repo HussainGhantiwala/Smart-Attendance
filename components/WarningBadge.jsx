@@ -17,12 +17,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: 999,
+    marginTop: 8,
   },
   text: {
     marginLeft: 6,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
   },
 });

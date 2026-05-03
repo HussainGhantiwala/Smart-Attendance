@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
+import AnimatedPressable from "../../components/AnimatedPressable";
 import ScreenWrapper from "../../components/ScreenWrapper";
 import AppHeader from "../../components/AppHeader";
 import FormInput from "../../components/FormInput";
 import { ensureAdminAccount, signInAndStoreSession, ADMIN_EMAIL, ADMIN_PASSWORD } from "../../services/authService";
-import { COLORS, sharedStyles } from "../../utils/theme";
+import { COLORS, SHADOWS, sharedStyles } from "../../utils/theme";
 
 export default function AdminLoginScreen() {
   const [email, setEmail] = useState(ADMIN_EMAIL);
@@ -45,30 +46,35 @@ export default function AdminLoginScreen() {
     <ScreenWrapper contentContainerStyle={styles.container}>
       <AppHeader title="Admin Login" subtitle="Secure portal for attendance management" />
       <View style={styles.formWrap}>
-        <View style={styles.iconWrap}>
-          <Ionicons name="shield-checkmark" size={44} color={COLORS.primary} />
+        <View style={styles.card}>
+          <View style={styles.glow} />
+          <View style={styles.iconWrap}>
+            <Ionicons name="shield-checkmark" size={44} color={COLORS.primary} />
+          </View>
+          <Text style={styles.title}>Admin Login</Text>
+          <Text style={styles.pill}>Control Center</Text>
+          <Text style={styles.subtitle}>Premium access to faculty management, timetables, attendance controls, and system-wide operations.</Text>
+          <FormInput
+            label="Email"
+            icon="mail-outline"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            placeholder="admin@university.com"
+          />
+          <FormInput
+            label="Password"
+            icon="lock-closed-outline"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            placeholder="Enter your password"
+          />
+          <AnimatedPressable style={sharedStyles.button} onPress={handleLogin} disabled={loading}>
+            {loading ? <ActivityIndicator color={COLORS.white} /> : <Text style={sharedStyles.buttonText}>Login</Text>}
+          </AnimatedPressable>
         </View>
-        <Text style={styles.title}>Admin Login</Text>
-        <FormInput
-          label="Email"
-          icon="mail-outline"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          placeholder="admin@university.com"
-        />
-        <FormInput
-          label="Password"
-          icon="lock-closed-outline"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholder="Enter your password"
-        />
-        <TouchableOpacity style={sharedStyles.button} onPress={handleLogin} disabled={loading}>
-          {loading ? <ActivityIndicator color={COLORS.white} /> : <Text style={sharedStyles.buttonText}>Login</Text>}
-        </TouchableOpacity>
       </View>
     </ScreenWrapper>
   );
@@ -76,27 +82,64 @@ export default function AdminLoginScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.background,
+    flexGrow: 1,
   },
   formWrap: {
-    padding: 16,
+    flex: 1,
+    paddingHorizontal: 18,
+    justifyContent: "center",
+  },
+  card: {
+    ...sharedStyles.card,
+    marginVertical: 0,
+    paddingTop: 28,
+    overflow: "hidden",
+  },
+  glow: {
+    position: "absolute",
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: "rgba(123,198,255,0.10)",
+    top: -60,
+    right: -50,
   },
   iconWrap: {
     width: 92,
     height: 92,
-    borderRadius: 46,
+    borderRadius: 28,
     alignSelf: "center",
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: `${COLORS.primary}14`,
-    marginTop: 24,
     marginBottom: 18,
+    ...SHADOWS.soft,
   },
   title: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: "800",
     color: COLORS.dark,
     textAlign: "center",
+  },
+  pill: {
+    alignSelf: "center",
+    marginTop: 10,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    color: COLORS.secondary,
+    backgroundColor: "rgba(43,108,176,0.08)",
+    fontWeight: "700",
+    fontSize: 12,
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+  },
+  subtitle: {
+    color: COLORS.muted,
+    textAlign: "center",
+    marginTop: 10,
     marginBottom: 24,
+    lineHeight: 21,
   },
 });

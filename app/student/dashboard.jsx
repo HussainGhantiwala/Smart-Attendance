@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { collection, query, where } from "firebase/firestore";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import AnimatedPressable from "../../components/AnimatedPressable";
 import { db } from "../../firebaseConfig";
 import AppHeader from "../../components/AppHeader";
 import EmptyState from "../../components/EmptyState";
@@ -13,7 +15,7 @@ import ScreenWrapper from "../../components/ScreenWrapper";
 import WarningBadge from "../../components/WarningBadge";
 import { useCachedCollection } from "../../hooks/useCachedCollection";
 import { getProfile, logoutUser } from "../../services/sessionService";
-import { COLORS, sharedStyles } from "../../utils/theme";
+import { COLORS, getStatusColor, sharedStyles } from "../../utils/theme";
 
 export default function StudentDashboardScreen() {
   const params = useLocalSearchParams();
@@ -75,7 +77,8 @@ export default function StudentDashboardScreen() {
     router.replace("/");
   };
 
-  const overallStatus = overallPercentage >= 75 ? "Good" : "Low";
+  const overallStatus = overallPercentage >= 75 ? "Good" : overallPercentage >= 50 ? "Watchlist" : "Critical";
+  const overallColor = getStatusColor(overallPercentage);
 
   return (
     <ScreenWrapper contentContainerStyle={styles.container}>
@@ -89,41 +92,59 @@ export default function StudentDashboardScreen() {
         <GradientInfoCard style={styles.welcomeCard}>
           <View style={styles.welcomeContent}>
             <View>
+              <Text style={styles.welcomeEyebrow}>Welcome back</Text>
               <Text style={styles.welcomeName}>{profile?.name || "Student"}</Text>
               <Text style={styles.welcomeEmail}>{profile?.email || "Loading..."}</Text>
+              <Text style={styles.welcomeMessage}>Stay on top of attendance, alerts, and timetable updates with a cleaner academic dashboard.</Text>
             </View>
-            <View style={styles.circleWrap}>
-              <Text style={styles.circleValue}>{overallPercentage}%</Text>
-            </View>
+            <LinearGradient colors={["rgba(255,255,255,0.34)", "rgba(255,255,255,0.14)"]} style={styles.circleWrap}>
+              <View style={styles.circleInner}>
+                <Text style={styles.circleValue}>{overallPercentage}%</Text>
+              </View>
+            </LinearGradient>
           </View>
         </GradientInfoCard>
 
-        <View style={sharedStyles.card}>
+        <View style={[sharedStyles.card, styles.summaryCard]}>
           <View style={styles.progressHeader}>
             <Text style={styles.progressLabel}>Overall Attendance</Text>
-            <Text style={[styles.progressValue, { color: overallPercentage >= 75 ? COLORS.success : COLORS.danger }]}>
+            <Text style={[styles.progressValue, { color: overallColor }]}>
               {overallPercentage}%
             </Text>
           </View>
-          <ProgressBar percentage={overallPercentage} />
+          <ProgressBar percentage={overallPercentage} height={12} />
           <View style={styles.progressFooter}>
             <Text style={styles.progressMeta}>Total subjects: {sortedEnrollments.length}</Text>
-            <Text style={[styles.progressMeta, { color: overallStatus === "Good" ? COLORS.success : COLORS.danger }]}>
+            <Text style={[styles.progressMeta, { color: overallColor }]}>
               {overallStatus}
             </Text>
           </View>
+          <View style={styles.summaryStatsRow}>
+            <View style={styles.summaryStat}>
+              <Text style={styles.summaryStatValue}>{recentAlerts.length}</Text>
+              <Text style={styles.summaryStatLabel}>Alerts</Text>
+            </View>
+            <View style={styles.summaryStat}>
+              <Text style={styles.summaryStatValue}>{sortedEnrollments.length}</Text>
+              <Text style={styles.summaryStatLabel}>Subjects</Text>
+            </View>
+            <View style={styles.summaryStat}>
+              <Text style={styles.summaryStatValue}>{overallStatus}</Text>
+              <Text style={styles.summaryStatLabel}>Status</Text>
+            </View>
+          </View>
         </View>
 
-        <TouchableOpacity style={[sharedStyles.card, styles.actionCard]} onPress={() => router.push("/student/timetable")}>
+        <AnimatedPressable style={[sharedStyles.card, styles.actionCard]} onPress={() => router.push("/student/timetable")}>
           <Ionicons name="calendar-clear-outline" size={28} color={COLORS.primary} />
           <View style={styles.actionTextWrap}>
             <Text style={styles.actionTitle}>My Timetable</Text>
             <Text style={styles.actionMeta}>View today's classes and your full weekly schedule.</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={COLORS.primary} />
-        </TouchableOpacity>
+        </AnimatedPressable>
 
-        <TouchableOpacity
+        <AnimatedPressable
           style={[sharedStyles.card, styles.actionCard]}
           onPress={() =>
             router.push({
@@ -141,7 +162,7 @@ export default function StudentDashboardScreen() {
             <Text style={styles.actionMeta}>Use the live QR code shared by your faculty.</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={COLORS.primary} />
-        </TouchableOpacity>
+        </AnimatedPressable>
 
         <Text style={sharedStyles.sectionTitle}>Recent Alerts</Text>
         {alertsLoading ? <LoadingState message="Loading alerts..." /> : null}
@@ -176,9 +197,9 @@ export default function StudentDashboardScreen() {
         ) : null}
         {!loading &&
           sortedEnrollments.map((item) => (
-            <TouchableOpacity
+            <AnimatedPressable
               key={item.id}
-              style={sharedStyles.card}
+              style={[sharedStyles.card, styles.subjectCard]}
               onPress={() =>
                 router.push({
                   pathname: "/student/history",
@@ -190,23 +211,24 @@ export default function StudentDashboardScreen() {
                 })
               }
             >
+              <View style={[styles.subjectIndicator, { backgroundColor: getStatusColor(item.attendancePercentage || 0) }]} />
               <View style={styles.subjectHeader}>
                 <View style={styles.subjectLeft}>
                   <Ionicons name="book-outline" size={22} color={COLORS.primary} />
                   <Text style={styles.subjectCode}>{item.subjectCode}</Text>
                 </View>
-                <View style={[styles.badge, { backgroundColor: `${(item.attendancePercentage || 0) >= 75 ? COLORS.success : COLORS.danger}18` }]}>
-                  <Text style={[styles.badgeText, { color: (item.attendancePercentage || 0) >= 75 ? COLORS.success : COLORS.danger }]}>
+                <View style={[styles.badge, { backgroundColor: `${getStatusColor(item.attendancePercentage || 0)}18` }]}>
+                  <Text style={[styles.badgeText, { color: getStatusColor(item.attendancePercentage || 0) }]}>
                     {item.attendancePercentage || 0}%
                   </Text>
                 </View>
               </View>
-              <ProgressBar percentage={item.attendancePercentage || 0} />
+              <ProgressBar percentage={item.attendancePercentage || 0} height={10} />
               <Text style={styles.subjectMeta}>Late count: {item.lateCount || 0}</Text>
-              <Text style={styles.subjectHint}>Tap to see history -></Text>
+              <Text style={styles.subjectHint}>Tap to see history</Text>
               {(item.attendancePercentage || 0) < 75 ? <WarningBadge label="Attendance below 75%" color={COLORS.danger} /> : null}
               {(item.lateCount || 0) >= 3 ? <WarningBadge label="Late count warning" color={COLORS.warning} /> : null}
-            </TouchableOpacity>
+            </AnimatedPressable>
           ))}
       </View>
     </ScreenWrapper>
@@ -228,27 +250,53 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
+  welcomeEyebrow: {
+    color: "rgba(255,255,255,0.72)",
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+  },
   welcomeName: {
     fontSize: 24,
     fontWeight: "800",
     color: COLORS.white,
+    marginTop: 6,
   },
   welcomeEmail: {
     marginTop: 8,
     color: "rgba(255,255,255,0.9)",
   },
+  welcomeMessage: {
+    marginTop: 10,
+    color: "rgba(255,255,255,0.82)",
+    lineHeight: 20,
+    maxWidth: 220,
+  },
   circleWrap: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 4,
+    borderColor: "rgba(255,255,255,0.26)",
+  },
+  circleInner: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
     backgroundColor: COLORS.white,
     alignItems: "center",
     justifyContent: "center",
   },
   circleValue: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "800",
     color: COLORS.primary,
+  },
+  summaryCard: {
+    marginBottom: 4,
   },
   progressHeader: {
     flexDirection: "row",
@@ -274,9 +322,37 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
     fontWeight: "600",
   },
+  summaryStatsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 16,
+  },
+  summaryStat: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    borderRadius: 18,
+    backgroundColor: "rgba(43,108,176,0.06)",
+    borderWidth: 1,
+    borderColor: "rgba(43,108,176,0.08)",
+  },
+  summaryStatValue: {
+    color: COLORS.dark,
+    fontSize: 17,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+  summaryStatLabel: {
+    marginTop: 4,
+    color: COLORS.muted,
+    textAlign: "center",
+    fontSize: 12,
+  },
   actionCard: {
     flexDirection: "row",
     alignItems: "center",
+    borderLeftWidth: 5,
+    borderLeftColor: COLORS.secondary,
   },
   actionTextWrap: {
     flex: 1,
@@ -292,8 +368,9 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
   },
   alertCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.danger,
+    backgroundColor: "#FFF6F1",
+    borderLeftWidth: 5,
+    borderLeftColor: COLORS.warning,
   },
   alertHeader: {
     flexDirection: "row",
@@ -321,6 +398,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
   },
+  subjectCard: {
+    overflow: "hidden",
+  },
+  subjectIndicator: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    width: 6,
+    borderTopLeftRadius: 16,
+    borderBottomLeftRadius: 16,
+  },
   subjectLeft: {
     flexDirection: "row",
     alignItems: "center",
@@ -337,7 +426,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   badgeText: {
-    fontWeight: "700",
+    fontWeight: "800",
   },
   subjectMeta: {
     marginTop: 12,
